@@ -7,7 +7,7 @@ name=Mapa Glebowo-Rolnicza
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 description=Wtyczka do wizualizacji mapy glebowo rolniczej 1:5 000. Plugin for visualizing the 1:5 000 soil-agricultural map from GML files.
-version=1.0.3
+version=1.0.4
 author=Główny Urząd Geodezji i Kartografii (GUGiK) - Andrzej Kwiecień
 email=marcin.lebiecki@gugik.gov.pl
 
@@ -22,6 +22,8 @@ repository=https://github.com/GlownyUrzadGeodezjiIKartografii/mapa_glebowo_rolni
 hasProcessingProvider=no
 # Uncomment the following line and add your changelog:
 changelog=
+    1.0.4
+        - Poprawa zauważonych błędów
     1.0.3 
         - Wprowadzono obsługę nowego modelu MGR
 		- Kompatybilność z QGIS 4

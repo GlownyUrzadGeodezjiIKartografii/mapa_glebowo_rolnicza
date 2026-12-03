@@ -48,6 +48,10 @@ class DisplayService:
             gpkg_path = gml_path[:-3] + "gpkg"
             self.__save_layer_to_gpkg(layer, gpkg_path, "odkrywki")
 
+            # Filtr dotyczy tylko warstwy wyświetlanej w QGIS.
+            # GeoPackage zachowuje również historyczne wersje obiektów.
+            self.__apply_current_version_filter(layer)
+
             return True
         except Exception as ex:
             QMessageBox.critical(None, LOAD_ERROR_INFO, f"Nie udało się wczytać pliku gml")
@@ -103,6 +107,10 @@ class DisplayService:
             gpkg_path = gml_path[:-3] + "gpkg"
             self.__save_layer_to_gpkg(layer, gpkg_path, "kontury")
 
+            # Filtr dotyczy tylko warstwy wyświetlanej w QGIS.
+            # GeoPackage zachowuje również historyczne wersje obiektów.
+            self.__apply_current_version_filter(layer)
+
             return True
         except Exception as ex:
             error_massage = f"Nie udało się wczytać pliku gml. "
@@ -111,6 +119,25 @@ class DisplayService:
             QMessageBox.critical(None, LOAD_ERROR_INFO, f"{error_massage}{self.error_lokalny_id}")
             print(f"Failed to load layer: {ex}")
             return False
+
+    @staticmethod
+    def __apply_current_version_filter(layer):
+        """Pokaż tylko aktualne wersje obiektów bez usuwania danych historycznych.
+
+        Filtr ustawiamy już po eksporcie do GPKG, aby w pliku wynikowym
+        zachować komplet wersji obiektów. Obiekty bez daty końca wersji
+        są widoczne w QGIS; obiekty z datą końca nie są wyświetlane.
+        """
+        field_name = "koniecWersjiObiektu"
+        if layer.fields().indexFromName(field_name) < 0:
+            # Starsze pliki mogą nie zawierać tej opcjonalnej kolumny.
+            # W takiej sytuacji wszystkie obiekty są traktowane jako aktualne.
+            return
+
+        if not layer.setSubsetString(f'"{field_name}" IS NULL'):
+            raise RuntimeError(
+                "Nie udało się ustawić filtra aktualnych wersji obiektów."
+            )
 
     def __replace_opis_podloza_fields(self, layer):
         """Method to add opis podloza fields to the layer"""
